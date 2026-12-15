@@ -81,7 +81,9 @@ These are hardware/driver facts, not choices. Don't "fix" them.
   code must tolerate a device that lacks the requested group.
 - **Requires `dev.xe.observation_paranoid=0`** (or `dev.i915.perf_stream_paranoid=0`
   on the older driver). Without it, `zetMetricStreamerOpen` fails. It's a host
-  sysctl — a container cannot set it for you.
+  sysctl — a container cannot set it for you. A `/etc/sysctl.d/` file alone is not enough when the driver
+  loads after `systemd-sysctl` runs at boot (chonky after every reboot: the samplers emit only
+  `xmxmon_capturing`); `contrib/60-gpu-observation.rules` re-applies it when each card appears.
 
 ## Level Zero specifics that will trip you
 
