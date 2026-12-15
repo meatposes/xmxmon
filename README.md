@@ -38,7 +38,19 @@ expose `VectorEngineProfile` should work; check with `xmxmon --list`.
   sudo sysctl -w dev.xe.observation_paranoid=0     # Xe driver
   sudo sysctl -w dev.i915.perf_stream_paranoid=0   # i915 driver
   ```
-  Persist with a file in `/etc/sysctl.d/`. Without this, opening the streamer fails.
+  Without this, opening the streamer fails. To persist it, use a file in
+  `/etc/sysctl.d/` **and** the udev rule in `contrib/`: when the driver loads after
+  `systemd-sysctl` has run at boot, the sysctl.d file alone is never applied and
+  xmxmon only reports `xmxmon_capturing`.
+  ```sh
+  echo 'dev.xe.observation_paranoid = 0' | sudo tee /etc/sysctl.d/60-xe-observation.conf
+  sudo cp contrib/60-gpu-observation.rules /etc/udev/rules.d/
+  sudo udevadm control --reload
+  ```
+  To check it without a reboot, set the sysctl to 1, pick an xe card from
+  `ls -l /sys/class/drm`, run
+  `sudo udevadm trigger --action=add --settle /sys/class/drm/cardN` for it, and the
+  sysctl reads 0 again.
 - To build on the host: `g++` and `libze-dev`. The container image handles all of
   the above except the sysctl, which is a host setting.
 
