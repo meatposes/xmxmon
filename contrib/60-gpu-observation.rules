@@ -1,0 +1,6 @@
+# Re-apply the GPU observation sysctls once a card exists.
+# systemd-sysctl runs at early boot; when the xe / i915 module loads after it, a file in /etc/sysctl.d/ alone is
+# never applied (sysctl.d(5)) and xmxmon reports only xmxmon_capturing. Install to /etc/udev/rules.d/ beside
+# /etc/sysctl.d/60-xe-observation.conf (see README).
+ACTION=="add", SUBSYSTEM=="drm", KERNEL=="card[0-9]*", DRIVERS=="xe", RUN+="/usr/lib/systemd/systemd-sysctl --prefix=/dev/xe"
+ACTION=="add", SUBSYSTEM=="drm", KERNEL=="card[0-9]*", DRIVERS=="i915", RUN+="/usr/lib/systemd/systemd-sysctl --prefix=/dev/i915"
